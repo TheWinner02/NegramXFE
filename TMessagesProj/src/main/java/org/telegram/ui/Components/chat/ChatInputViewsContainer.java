@@ -20,6 +20,7 @@ import android.widget.FrameLayout;
 import androidx.annotation.NonNull;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AnimatedFloat;
 import org.telegram.ui.Components.ChatActivityEnterView;
 import org.telegram.ui.Components.CubicBezierInterpolator;
@@ -31,7 +32,7 @@ import org.telegram.ui.Components.inset.WindowInsetsProvider;
 
 import xyz.nextalone.nagram.ui.UIStyleEngine;
 
-public class ChatInputViewsContainer extends FrameLayout {
+public class ChatInputViewsContainer extends FrameLayout implements Theme.Colorable {
     public static final int INPUT_BUBBLE_RADIUS = 22;
     public static final int INPUT_KEYBOARD_RADIUS = 29;
 
@@ -101,6 +102,14 @@ public class ChatInputViewsContainer extends FrameLayout {
 
 
     public boolean drawInputBackground = true;
+
+    /** [DICTATION] draws the listening / enhancing glow right above the input island's glass. */
+    public interface IslandDrawer {
+        void draw(Canvas canvas, Rect island);
+    }
+
+    public IslandDrawer dictationDrawer; // [DICTATION]
+    public IslandDrawer aiGlowDrawer; // [AI-ALWAYS] subtle Night glint around the island while the AI rewrite runs
     public BlurredBackgroundDrawable blurredBackgroundDrawable;
     public BlurredBackgroundDrawable blurredBackgroundDrawableLeft;
     public BlurredBackgroundDrawable blurredBackgroundDrawableRight;
@@ -141,6 +150,8 @@ public class ChatInputViewsContainer extends FrameLayout {
         underKeyboardBackgroundDrawable.setIntensity(0.4f);
     }
 
+    /** also called on every theme update (Theme.Colorable) */
+    @Override
     public void updateColors() {
         if (blurredBackgroundDrawable != null) {
             blurredBackgroundDrawable.updateColors();
@@ -402,7 +413,7 @@ public class ChatInputViewsContainer extends FrameLayout {
             );
             blurredBackgroundDrawableRight.setRadius(islandRadius);
             blurredBackgroundDrawableRight.setBounds(tmpRectRight);
-            blurredBackgroundDrawableRight.setAlpha(Math.round(currentInputBubbleAlpha * (1f - p)));
+            blurredBackgroundDrawableRight.setAlpha(Math.round(inputBubbleBaseAlpha * (1f - p)));
 
             // Center Island (Message text input + emoji + reply header)
             // Morphs smoothly between unmerged (ends before gap) and merged (covers right button)
@@ -460,6 +471,12 @@ public class ChatInputViewsContainer extends FrameLayout {
             if (drawInputBackground)
                 blurredBackgroundDrawable.draw(canvas);
         }
+        if (dictationDrawer != null && drawInputBackground) { // [DICTATION] glow above the island's glass, under its content
+            dictationDrawer.draw(canvas, blurredBackgroundDrawable.getPaddedBounds());
+        }
+        if (aiGlowDrawer != null && drawInputBackground) { // [AI-ALWAYS]
+            aiGlowDrawer.draw(canvas, blurredBackgroundDrawable.getPaddedBounds());
+        }
 
         if (needDrawInAppKeyboard) {
             underKeyboardBackgroundDrawable.draw(canvas);
@@ -508,11 +525,24 @@ public class ChatInputViewsContainer extends FrameLayout {
         invalidate();
     }
 
-    private int currentInputBubbleAlpha = 255;
+    private int inputBubbleBaseAlpha = 255;
+    private float inputBubbleExtraAlpha = 1f;
+
+    /** Extra multiplier for the input island (New Voice preview splits it into separate islands). */
+    public void setInputBubbleExtraAlpha(float extraAlpha) {
+        if (inputBubbleExtraAlpha != extraAlpha) {
+            inputBubbleExtraAlpha = extraAlpha;
+            if (blurredBackgroundDrawable != null) {
+                blurredBackgroundDrawable.setAlpha((int) (inputBubbleBaseAlpha * inputBubbleExtraAlpha));
+            }
+            invalidate();
+        }
+    }
+
     public void setInputBubbleAlpha(int alpha) {
-        currentInputBubbleAlpha = alpha;
+        inputBubbleBaseAlpha = alpha;
         if (blurredBackgroundDrawable != null) {
-            blurredBackgroundDrawable.setAlpha(alpha);
+            blurredBackgroundDrawable.setAlpha((int) (alpha * inputBubbleExtraAlpha));
         }
         if (blurredBackgroundDrawableLeft != null) {
             blurredBackgroundDrawableLeft.setAlpha(alpha);

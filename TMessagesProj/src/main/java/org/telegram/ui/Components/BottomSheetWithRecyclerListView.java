@@ -37,6 +37,7 @@ import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.BottomSheet;
 import org.telegram.ui.ActionBar.SimpleTextView;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.LaunchActivity;
 
 public abstract class BottomSheetWithRecyclerListView extends BottomSheet {
@@ -539,8 +540,8 @@ public abstract class BottomSheetWithRecyclerListView extends BottomSheet {
                     return super.dispatchTouchEvent(ev);
                 }
             };
-            actionBar.setTitleColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
-            actionBar.setItemsBackgroundColor(getThemedColor(Theme.key_actionBarActionModeDefaultSelector), false);
+            ThemeBind.actionBarTitleColor(actionBar, Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
+            ThemeBind.actionBarItemsBackgroundColor(actionBar, Theme.key_actionBarActionModeDefaultSelector, resourcesProvider, false);
             if (xyz.nextalone.nagram.ui.UIStyleEngine.isIosLiquidGlass()) {
                 actionBar.setBackgroundColor(Color.TRANSPARENT);
                 actionBar.setAddToContainer(false);
@@ -549,11 +550,11 @@ public abstract class BottomSheetWithRecyclerListView extends BottomSheet {
                 actionBar.centerTitle();
                 centerTitle = true;
             } else {
-                actionBar.setBackgroundColor(getThemedColor(Theme.key_dialogBackground));
+                ThemeBind.backgroundColor(actionBar, Theme.key_dialogBackground, resourcesProvider);
                 actionBar.setCastShadows(true);
                 actionBar.setBackButtonImage(R.drawable.ic_ab_back);
             }
-            actionBar.setItemsColor(getThemedColor(Theme.key_actionBarActionModeDefaultIcon), false);
+            ThemeBind.actionBarItemsColor(actionBar, Theme.key_actionBarActionModeDefaultIcon, resourcesProvider, false);
             actionBar.setTitle(getTitle());
             if (xyz.nextalone.nagram.ui.UIStyleEngine.isIosLiquidGlass()) {
                 if (actionBar.backButtonImageView != null) {
