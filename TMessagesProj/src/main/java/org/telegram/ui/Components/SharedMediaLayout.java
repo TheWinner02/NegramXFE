@@ -4192,6 +4192,9 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
             actionModeLayout.requestLayout();
             actionModeLayout.invalidate();
         }
+        if (simpleActionBar != null) {
+            simpleActionBar.setActionModeCount(count, animated);
+        }
     }
 
     private static class M3ActionModeGroupState {
@@ -13334,13 +13337,6 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
             checkSimpleMenuItems(true);
         } else {
             searchItem.setVisibility(visibility);
-        }
-    }
-
-    private void setSelectedMessagesCount(int count, boolean animated) {
-        selectedMessagesCountTextView.setNumber(count, animated);
-        if (simpleActionBar != null) {
-            simpleActionBar.setActionModeCount(count, animated);
         }
     }
 

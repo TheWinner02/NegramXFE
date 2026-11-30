@@ -116,8 +116,8 @@ import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.blur3.DownscaleScrollableNoiseSuppressor;
 import org.telegram.ui.Components.blur3.ViewGroupPartRenderer;
 import org.telegram.ui.Components.blur3.capture.IBlur3Capture;
-import org.telegram.ui.Components.blur3.source.BlurredBackgroundSourceRenderNode;
-import org.telegram.ui.Components.blur3.source.BlurredBackgroundSourceColor;
+import org.telegram.utils.glass.source.GlassSourceRenderNode;
+import org.telegram.utils.glass.source.GlassSourceColor;
 import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
 import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl;
 import org.telegram.ui.Components.chat.ViewPositionWatcher;
@@ -530,15 +530,13 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             }
         }
 
-        public static class SubSettingsFallbackColor extends BlurredBackgroundSourceColor {}
-
         @RequiresApi(Build.VERSION_CODES.S)
         private final class SubSettingsGlassUpdater {
             private final LayoutContainer container;
             private final ViewGroup captureViewGroup;
             private final ActionBar actionBar;
             private final BaseFragment fragment;
-            private final BlurredBackgroundSourceRenderNode source;
+            private final GlassSourceRenderNode source;
             private final DownscaleScrollableNoiseSuppressor noiseSuppressor;
             private final ArrayList<RectF> positions = new ArrayList<>();
             private final ArrayList<RectF> positionsMerged = new ArrayList<>();
@@ -551,10 +549,10 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                 this.actionBar = actionBar;
                 this.fragment = fragment;
 
-                SubSettingsFallbackColor fallbackColor = new SubSettingsFallbackColor();
+                GlassSourceColor fallbackColor = new GlassSourceColor();
                 fallbackColor.setColor(Theme.getColor(fragment.hasOwnBackground ? Theme.key_windowBackgroundWhite : Theme.key_windowBackgroundGray, fragment.getResourceProvider()));
 
-                this.source = new BlurredBackgroundSourceRenderNode(fallbackColor);
+                this.source = new GlassSourceRenderNode(fallbackColor);
                 this.source.setUnderSource(fallbackColor);
                 this.noiseSuppressor = new DownscaleScrollableNoiseSuppressor();
                 this.source.setScrollableNoiseSuppressor(noiseSuppressor, DownscaleScrollableNoiseSuppressor.DRAW_GLASS);
@@ -589,7 +587,6 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                 View.OnLayoutChangeListener l = (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> requestUpdate();
                 container.addOnLayoutChangeListener(l);
                 captureViewGroup.addOnLayoutChangeListener(l);
-                source.setOnDrawablesRelativePositionChangeListener(this::requestUpdate);
                 requestUpdate();
             }
 
@@ -608,7 +605,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                 if (capture == null || container.getWidth() == 0 || container.getHeight() == 0) {
                     return;
                 }
-                int count = source.getVisiblePositions(positions, 0, AndroidUtilities.dp(8));
+                int count = 0;
                 if (count == 0) {
                     if (positions.isEmpty()) {
                         positions.add(new RectF());
@@ -636,7 +633,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             if (fragment instanceof ChatActivity || fragment instanceof SettingsActivity || fragment instanceof org.telegram.ui.DialogsActivity || fragment instanceof org.telegram.ui.ProfileActivity) {
                 return;
             }
-            if (fragment.getGlassSource() != null && !(fragment.getGlassSource().getFallbackSource() instanceof SubSettingsFallbackColor)) {
+            if (fragment.getGlassSource() != null && !(fragment.getGlassSource().getFallbackSource() instanceof GlassSourceColor)) {
                 return;
             }
             View scrollableView = findScrollableView(view);

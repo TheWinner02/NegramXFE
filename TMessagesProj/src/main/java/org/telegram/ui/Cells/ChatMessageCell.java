@@ -15909,17 +15909,18 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             }
             ((SpannableStringBuilder) timeString).append(" | ").append(String.valueOf(messageObject.messageOwner.id));
         }
-        currentTimeString = new SpannableStringBuilder(timeString);
+        SpannableStringBuilder timeBuilder = new SpannableStringBuilder(timeString);
         if (signString != null) {
             if (messageObject.messageOwner.via_business_bot_id != 0) {
-                currentTimeString.append(", ");
+                timeBuilder.append(", ");
             } else if (messageObject.messageOwner.fwd_from != null && messageObject.messageOwner.fwd_from.imported) {
-                currentTimeString.insert(0, " ");
+                timeBuilder.insert(0, " ");
             } else {
                 String toInsert = edited && !NaConfig.INSTANCE.getUseEditedIcon().Bool() ? ", " : " ";
-                currentTimeString.insert(0, toInsert);
+                timeBuilder.insert(0, toInsert);
             }
         }
+        currentTimeString = timeBuilder;
         if (currentMessageObject.isStakedDice()) {
             currentTimeString = new SpannableStringBuilder(TextUtils.concat("💎", StarsIntroActivity.formatTON(currentMessageObject.getStakedDiceAmount()), "  ", currentTimeString));
             currentTimeString = StarsIntroActivity.replaceDiamond(currentTimeString, 0.55f, null, 0, dp(-.33f), 1.05f);
@@ -15951,8 +15952,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 prefix = formatString(R.string.MessageScheduledRepeatSeconds, period);
             }
             if (prefix != null) {
-                currentTimeString.insert(0, ", ");
-                currentTimeString.insert(0, prefix);
+                currentTimeString = new SpannableStringBuilder(prefix).append(", ").append(currentTimeString);
             }
         }
         timeTextWidth = timeWidth = (int) Math.ceil(Theme.chat_timePaint.measureText(currentTimeString, 0, currentTimeString == null ? 0 : currentTimeString.length()));
@@ -18392,79 +18392,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 invalidate();
                 ((View) getParent()).invalidate();
             }
-            // bookmark start
-            if (drawBookmarkInName && !bookmarkDrawn) {
-                int color = Theme.chat_namePaint.getColor();
-                float bookmarkX = end - dp(11) - bookmarkSize;
-                float bookmarkY = ny + (nameLayout.getHeight() - bookmarkSize) / 2f;
-                bookmarkX = lerp(bookmarkX, nx, avatarAlpha);
-                if (currentNameBotVerificationId != 0) {
-                    bookmarkX -= dp(20) * avatarAlpha;
-                }
-                drawBookmarkIcon(canvas, bookmarkX, bookmarkY, bookmarkSize, color, nameAlpha);
-                bookmarkDrawn = true;
-            }
-        }
-        if (drawBookmarkInName && !bookmarkDrawn) {
-            int color = getSenderNameColor();
-            int size = dp(12);
-            float right = backgroundDrawableLeft + backgroundDrawableRight + transitionParams.deltaRight;
-            float top = backgroundDrawableTop + transitionParams.deltaTop;
-            drawBookmarkIcon(canvas, right - dp(11) - size, top + dp(6), size, color, alpha);
-        }
-        // bookmark end
-
-        if (ephemeralLayout != null) {
-            if (currentMessageObject.shouldDrawWithoutBackground() && currentMessageObject.isOutOwner()) {
-                ephemeralX = dp(20);
-            } else if (mediaBackground || currentMessageObject.isOutOwner()) {
-                ephemeralX = backgroundDrawableLeft + transitionParams.deltaLeft + dp(isSideMenuEnabled && currentPosition != null && !currentMessageObject.isOutOwner() && currentMessagesGroup != null && !currentMessagesGroup.isDocuments ? -4 : 11) - nameOffsetX + getExtraTextX();
-            } else {
-                ephemeralX = backgroundDrawableLeft + transitionParams.deltaLeft + dp(!mediaBackground && drawPinnedBottom ? 11 : 17) - nameOffsetX + getExtraTextX();
-            }
-            ephemeralY = dp(drawPinnedTop ? 9 : 10);
-            if ((drawNameLayout || transitionParams.animateDrawNameLayout) && nameLayout != null) {
-                ephemeralY += dp(21.66f);
-            }
-
-            final int ephemeralBaseColor = currentMessageObject.shouldDrawWithoutBackground() ?
-                getThemedColor(Theme.key_chat_stickerReplyNameText) :
-                getThemedColor(
-                    currentMessageObject.isOut() && (resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark()) ?
-                        Theme.key_chat_messageLinkOut : Theme.key_chat_tagAdmin);
-
-            Theme.chat_ephemeralPaint.setColor(ephemeralBaseColor);
-
-
-            float ax = ephemeralX;
-            float ay = ephemeralY + dp(0.5f);
-
-            AndroidUtilities.rectTmp.set(-dp(3.33f), -dp(1.66f), ephemeralLayout.getLineWidth(0) + dp(6), dp(15.66f));
-            AndroidUtilities.rectTmp.offset(ax, ay);
-
-            if (currentMessageObject.shouldDrawWithoutBackground()) {
-                applyServiceShaderMatrix();
-                int oldAlpha = getThemedPaint(Theme.key_paint_chatActionBackground).getAlpha();
-                getThemedPaint(Theme.key_paint_chatActionBackground).setAlpha((int) (oldAlpha * timeAlpha * replyForwardAlpha));
-                canvas.drawRoundRect(AndroidUtilities.rectTmp, dp(8.66f), dp(8.66f), getThemedPaint(Theme.key_paint_chatActionBackground));
-                getThemedPaint(Theme.key_paint_chatActionBackground).setAlpha(oldAlpha);
-                if (hasGradientService()) {
-                    oldAlpha = Theme.chat_actionBackgroundGradientDarkenPaint.getAlpha();
-                    Theme.chat_actionBackgroundGradientDarkenPaint.setAlpha((int) (oldAlpha * timeAlpha * replyForwardAlpha));
-                    canvas.drawRoundRect(AndroidUtilities.rectTmp, dp(8.66f), dp(8.66f), Theme.chat_actionBackgroundGradientDarkenPaint);
-                    Theme.chat_actionBackgroundGradientDarkenPaint.setAlpha(oldAlpha);
-                }
-            } else {
-                final int wasAlpha = Theme.chat_ephemeralPaint.getAlpha();
-                Theme.chat_ephemeralPaint.setAlpha((int) (wasAlpha * 0.12f));
-                canvas.drawRoundRect(AndroidUtilities.rectTmp, dp(8.66f), dp(8.66f), Theme.chat_ephemeralPaint);
-                Theme.chat_ephemeralPaint.setAlpha(wasAlpha);
-            }
-
-            canvas.save();
-            canvas.translate(ax, ay);
-            ephemeralLayout.draw(canvas);
-            canvas.restore();
         }
     }
 
@@ -19647,6 +19574,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 replyForwardAlpha = 0;
             }
         }
+        final boolean isBookmarked = cachedIsBookmarked;
+        final boolean drawBookmarkInName = isBookmarked && !drawBookmarkInTime;
+        boolean bookmarkDrawn = false;
         if ((drawNameLayout || transitionParams.animateDrawNameLayout) && nameLayout != null) {
             float nameAlpha = !transitionParams.animateDrawNameLayout ? 1f : (drawNameLayout ? transitionParams.animateChangeProgress : 1f - transitionParams.animateChangeProgress);
             canvas.save();
@@ -19883,6 +19813,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             }
             end += transitionParams.deltaRight;
 
+            final int bookmarkSize = drawBookmarkInName ? dp(12) : 0;
             if (adminLayout != null) {
                 int color;
                 if (currentMessageObject.shouldDrawWithoutBackground() && !isCompactIn()) {
@@ -19971,7 +19902,27 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 adminLayout.draw(canvas);
                 canvas.restore();
             }
+            // bookmark start
+            if (drawBookmarkInName && !bookmarkDrawn) {
+                int color = Theme.chat_namePaint.getColor();
+                float bookmarkX = end - dp(11) - bookmarkSize;
+                float bookmarkY = ny + (nameLayout.getHeight() - bookmarkSize) / 2f;
+                bookmarkX = lerp(bookmarkX, nx, avatarAlpha);
+                if (currentNameBotVerificationId != 0) {
+                    bookmarkX -= dp(20) * avatarAlpha;
+                }
+                drawBookmarkIcon(canvas, bookmarkX, bookmarkY, bookmarkSize, color, nameAlpha);
+                bookmarkDrawn = true;
+            }
         }
+        if (drawBookmarkInName && !bookmarkDrawn) {
+            int color = getSenderNameColor();
+            int size = dp(12);
+            float right = backgroundDrawableLeft + backgroundDrawableRight + transitionParams.deltaRight;
+            float top = backgroundDrawableTop + transitionParams.deltaTop;
+            drawBookmarkIcon(canvas, right - dp(11) - size, top + dp(6), size, color, alpha);
+        }
+        // bookmark end
 
         if (ephemeralLayout != null) {
             if (currentMessageObject.shouldDrawWithoutBackground() && currentMessageObject.isOutOwner()) {

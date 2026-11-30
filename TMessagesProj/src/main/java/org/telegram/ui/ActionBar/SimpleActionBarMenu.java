@@ -268,6 +268,10 @@ public class SimpleActionBarMenu extends LinearLayout {
         }
     }
 
+    public void setM3ButtonGroupInsideContainer(View... children) {
+        // SimpleActionBarMenu manages its own pill layout in 13.3.1
+    }
+
     private static class Slot implements ListAnimator.Measurable, Destroyable {
         final View view;
         boolean inAnimator;

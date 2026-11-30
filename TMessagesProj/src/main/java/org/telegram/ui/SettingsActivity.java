@@ -641,7 +641,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 actionBarVisibleAnimator.cancel();
                 actionBarVisibleAnimator = null;
             }
-            actionBar.getTitlesContainer().setAlpha(1.0f);
+            if (actionBar != null && actionBar.getTitlesContainer() != null) {
+                actionBar.getTitlesContainer().setAlpha(1.0f);
+            }
             if (actionBarBackground != null) {
                 actionBarBackground.setAlpha(0.0f);
             }
@@ -1901,7 +1903,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 "Make Memory Dump",
                 BuildVars.DEBUG_PRIVATE_VERSION ? (SharedConfig.fastWallpaperDisabled ? "enable wallpaper shader" : "disable wallpaper shader") : null,
                 (SharedConfig.frameMetricsEnabled ? "hide frame metrics" : "show frame metrics"),
-                BuildVars.DEBUG_PRIVATE_VERSION ? (SharedConfig.shadowsInSections ? "disable shadows in settings" : "enable shadows in settings") : null,
+                null,
                 BuildVars.DEBUG_PRIVATE_VERSION ? (SharedConfig.debugViewMetrics ? "disable debug view metrics" : "enable debug view metrics") : null,
                 (SharedSettings.experimentalSettingsAllowed.get() ? "hide experimental settings" : "show experimental settings")
         };
@@ -2212,8 +2214,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                     LaunchActivity.instance.checkFrameMetrics();
                 }
             } else if (which == 40) {
-                final SharedPreferences prefs = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE);
-                prefs.edit().putBoolean("shadowsInSections", SharedConfig.shadowsInSections = !SharedConfig.shadowsInSections).apply();
+                // shadowsInSections removed in 13.3.1
             } else if (which == 41) {
                 final SharedPreferences prefs = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE);
                 prefs.edit().putBoolean("debugViewMetrics", SharedConfig.debugViewMetrics = !SharedConfig.debugViewMetrics).apply();

@@ -81,8 +81,8 @@ import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorProvider;
 import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl;
-import org.telegram.ui.Components.blur3.source.BlurredBackgroundSourceColor;
-import org.telegram.ui.Components.blur3.source.BlurredBackgroundSourceRenderNode;
+import org.telegram.utils.glass.source.GlassSourceColor;
+import org.telegram.utils.glass.source.GlassSourceRenderNode;
 import org.telegram.ui.Components.chat.ViewPositionWatcher;
 import org.telegram.utils.glass.source.GlassSourceCrossfade;
 import org.telegram.ui.MainTabsLayout;
@@ -3723,13 +3723,13 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                     factory.setSourceRootView(new ViewPositionWatcher((ViewGroup) parentFragment.getFragmentView()), (ViewGroup) parentFragment.getFragmentView());
                 }
             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                BlurredBackgroundSourceColor sourceColor = new BlurredBackgroundSourceColor();
+                GlassSourceColor sourceColor = new GlassSourceColor();
                 sourceColor.setColor(getThemedColor(adaptive_topColorKey != 0 && adaptive_topColorKey != -1 ? adaptive_topColorKey : Theme.key_windowBackgroundGray));
-                BlurredBackgroundSourceRenderNode renderNodeSource = new BlurredBackgroundSourceRenderNode(sourceColor);
+                GlassSourceRenderNode renderNodeSource = new GlassSourceRenderNode(sourceColor);
                 renderNodeSource.setUnderSource(sourceColor);
                 factory = new BlurredBackgroundDrawableViewFactory(renderNodeSource);
             } else {
-                BlurredBackgroundSourceColor sourceColor = new BlurredBackgroundSourceColor();
+                GlassSourceColor sourceColor = new GlassSourceColor();
                 sourceColor.setColor(getThemedColor(adaptive_topColorKey != 0 && adaptive_topColorKey != -1 ? adaptive_topColorKey : Theme.key_windowBackgroundGray));
                 factory = new BlurredBackgroundDrawableViewFactory(sourceColor);
             }

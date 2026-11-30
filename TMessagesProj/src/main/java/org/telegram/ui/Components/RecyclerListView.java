@@ -3600,7 +3600,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         setSections(isSectionView, isViewTypeSection, padding, roundRadius, this::drawBackgroundRect, topPadding);
     }
 
-    private void setSections(
+    public void setSections(
             Utilities.CallbackReturn<View, Boolean> isSectionView,
             Utilities.CallbackReturn<Integer, Boolean> isViewTypeSection,
             int padding,
@@ -4165,10 +4165,6 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         final boolean isDark = Theme.isCurrentThemeDark();
         if (isIosGlass) {
             sectionBackgroundPaint.setShadowLayer(dpf2(2.5f), 0, dpf2(0.66f), multAlpha(isDark ? 0x22000000 : 0x08000000, alpha));
-        } else if (SharedConfig.shadowsInSections) {
-            sectionBackgroundStrokePaint.setShadowLayer(dpf2(0.33f), 0, 0, multAlpha(0x0c000000, alpha));
-            sectionBackgroundStrokePaint.setColor(0);
-            sectionBackgroundPaint.setShadowLayer(dpf2(2), 0, dpf2(0.33f), multAlpha(0x0a000000, alpha));
         } else {
             sectionBackgroundPaint.setShadowLayer(0, 0, 0, 0);
         }
@@ -4191,9 +4187,6 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         if (topRadius <= 0 && bottomRadius <= 0) {
             canvas.drawRect(rect, sectionBackgroundPaint);
         } else if (topRadius == bottomRadius) {
-            if (SharedConfig.shadowsInSections && !isIosGlass) {
-                canvas.drawRoundRect(rect, topRadius, topRadius, sectionBackgroundStrokePaint);
-            }
             canvas.drawRoundRect(rect, topRadius, topRadius, sectionBackgroundPaint);
             if (isIosGlass) {
                 canvas.drawRoundRect(rect, topRadius, topRadius, sectionGlassStrokePaint);
@@ -4203,9 +4196,6 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
             radii[0] = radii[1] = radii[2] = radii[3] = topRadius;
             radii[4] = radii[5] = radii[6] = radii[7] = bottomRadius;
             sectionBackgroundPath.addRoundRect(rect, radii, Path.Direction.CW);
-            if (SharedConfig.shadowsInSections && !isIosGlass) {
-                canvas.drawPath(sectionBackgroundPath, sectionBackgroundStrokePaint);
-            }
             canvas.drawPath(sectionBackgroundPath, sectionBackgroundPaint);
             if (isIosGlass) {
                 canvas.drawPath(sectionBackgroundPath, sectionGlassStrokePaint);

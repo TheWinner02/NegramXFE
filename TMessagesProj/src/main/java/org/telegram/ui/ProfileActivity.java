@@ -127,6 +127,7 @@ import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorPro
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundProvider;
 import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl;
 import org.telegram.utils.glass.source.GlassSourceBitmap;
+import org.telegram.utils.glass.source.GlassSourceColor;
 import org.telegram.ui.Components.blur3.utils.Blur3Utils;
 import org.telegram.ui.Wallet.WalletSendEnterAmount;
 import org.telegram.ui.recyclerview.LinearSmoothScrollerCustom;
@@ -301,6 +302,7 @@ import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UndoView;
 import org.telegram.ui.Components.VectorAvatarThumbDrawable;
 import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
+import org.telegram.ui.Components.blur3.DownscaleScrollableNoiseSuppressor;
 import org.telegram.ui.Components.blur3.ViewGroupPartRenderer;
 import org.telegram.utils.glass.BaseFragmentSimpleGlass;
 import org.telegram.ui.Components.blur3.capture.IBlur3Capture;
@@ -311,6 +313,8 @@ import org.telegram.ui.Components.chat.ViewPositionWatcher;
 import org.telegram.ui.Components.voip.VoIPHelper;
 import org.telegram.ui.Components.ForegroundColorSpanThemable;
 import org.telegram.ui.Gifts.GiftSheet;
+
+import me.vkryl.core.reference.ReferenceList;
 import org.telegram.ui.Stars.BotStarsActivity;
 import org.telegram.ui.Stars.BotStarsController;
 import org.telegram.ui.Stars.ProfileGiftsView;
@@ -2147,16 +2151,21 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         this(args, null);
     }
 
+    private final GlassSourceColor iBlur3SourceColor;
+    private final GlassSourceRenderNode iBlur3SourceGlass;
+    private final BlurredBackgroundDrawableViewFactory iBlur3FactoryLiquidGlass;
+    private final DownscaleScrollableNoiseSuppressor scrollableViewNoiseSuppressor;
+
     public ProfileActivity(Bundle args, SharedMediaLayout.SharedMediaPreloader preloader) {
         super(args);
         sharedMediaPreloader = preloader;
 
-        iBlur3SourceColor = new BlurredBackgroundSourceColor();
+        iBlur3SourceColor = new GlassSourceColor();
         iBlur3SourceColor.setColor(getThemedColor(Theme.key_windowBackgroundWhite));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             scrollableViewNoiseSuppressor = new DownscaleScrollableNoiseSuppressor();
-            //iBlur3SourceGlassFrosted = new BlurredBackgroundSourceRenderNode(null);
-            iBlur3SourceGlass = new BlurredBackgroundSourceRenderNode(null);
+            //iBlur3SourceGlassFrosted = new GlassSourceRenderNode(null);
+            iBlur3SourceGlass = new GlassSourceRenderNode(null);
             iBlur3FactoryLiquidGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceGlass);
             iBlur3FactoryLiquidGlass.setLiquidGlassEffectAllowed(LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS) || xyz.nextalone.nagram.ui.UIStyleEngine.isIosLiquidGlass());
         } else {
@@ -8649,10 +8658,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         startProfileControlMotion(headerAnimatorSet);
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.needCheckSystemBarColors, true);
         if (topAvatarContainer != null) {
-            if (mediaHeaderVisible && mediaCounterTextView != null && mediaCounterTextView.getText() != null) {
-                topAvatarContainer.setSubtitle(mediaCounterTextView.getText());
-            } else if (onlineTextView != null && onlineTextView[1] != null && onlineTextView[1].getText() != null) {
-                topAvatarContainer.setSubtitle(onlineTextView[1].getText());
+            if (mediaHeaderVisible && mediaCounterText != null) {
+                topAvatarContainer.setSubtitle(mediaCounterText);
+            } else if (onlineTextView != null && onlineTextView.getText() != null) {
+                topAvatarContainer.setSubtitle(onlineTextView.getText());
             }
         }
     }
@@ -8870,8 +8879,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 setMediaCounterText(LocaleController.formatPluralStringComma("ProfilePollsCount", mediaCount[MediaDataController.MEDIA_POLL]));
             }
         }
-        if (topAvatarContainer != null && mediaHeaderVisible) {
-            topAvatarContainer.setSubtitle(mediaCounterTextView.getText());
+        if (topAvatarContainer != null && mediaHeaderVisible && mediaCounterText != null) {
+            topAvatarContainer.setSubtitle(mediaCounterText);
         }
     }
     private boolean isStarRatingVisible1;
@@ -9706,8 +9715,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             return;
         }
         CharSequence title = null;
-        if (nameTextView != null && nameTextView[1] != null && nameTextView[1].getText() != null) {
-            title = nameTextView[1].getText();
+        if (nameTextView != null && nameTextView.getText() != null) {
+            title = nameTextView.getText();
         }
         if (userId != 0) {
             TLRPC.User user = getMessagesController().getUser(userId);
@@ -9723,10 +9732,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             }
         }
         CharSequence status = null;
-        if (mediaHeaderVisible && mediaCounterTextView != null && mediaCounterTextView.getText() != null) {
-            status = mediaCounterTextView.getText();
-        } else if (onlineTextView != null && onlineTextView[1] != null && onlineTextView[1].getText() != null) {
-            status = onlineTextView[1].getText();
+        if (mediaHeaderVisible && mediaCounterText != null) {
+            status = mediaCounterText;
+        } else if (onlineTextView != null && onlineTextView.getText() != null) {
+            status = onlineTextView.getText();
         }
         if (status != null) {
             topAvatarContainer.setSubtitle(status);
@@ -9748,15 +9757,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         topAvatarContainer.setScaleY(scale);
 
         float headerTextAlpha = 1.0f - pillProgress;
-        if (nameTextView != null && nameTextView[1] != null) {
-            nameTextView[1].setAlpha(headerTextAlpha);
+        if (nameTextView != null) {
+            nameTextView.setAlpha(headerTextAlpha);
         }
-        if (onlineTextView != null && onlineTextView[1] != null) {
-            onlineTextView[1].setAlpha(headerTextAlpha);
-        }
-        if (mediaCounterTextView != null) {
-            mediaCounterTextView.setAlpha(0f);
-            mediaCounterTextView.setVisibility(View.GONE);
+        if (onlineTextView != null) {
+            onlineTextView.setAlpha(headerTextAlpha);
         }
         if (avatarContainer != null) {
             avatarContainer.setAlpha(headerTextAlpha);

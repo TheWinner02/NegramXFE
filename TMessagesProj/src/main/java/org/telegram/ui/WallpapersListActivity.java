@@ -695,7 +695,7 @@ public class WallpapersListActivity extends BaseFragment implements Notification
             searchItem.setSearchFieldHint(LocaleController.getString(R.string.SearchBackgrounds));
 
             final SimpleActionBarMenu actionMode = simpleActionBar.createActionMode();
-
+            ArrayList<View> actionModeViews = new ArrayList<>();
 
             actionModeViews.add(actionMode.addItemWithWidth(forward, R.drawable.msg_forward, dp(54), LocaleController.getString(R.string.Forward)));
             actionModeViews.add(actionMode.addItemWithWidth(delete, R.drawable.msg_delete, dp(54), LocaleController.getString(R.string.Delete)));

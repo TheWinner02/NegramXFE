@@ -28,6 +28,7 @@ import android.widget.ScrollView;
 import androidx.annotation.NonNull;
 import androidx.core.graphics.ColorUtils;
 
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.DialogRadioCell;
@@ -56,7 +57,9 @@ public class SectionsScrollView extends ScrollView implements IBlur3Capture {
     private Theme.ResourcesProvider resourcesProvider;
     private LinearLayout contentView;
 
-    private final float sectionRadius = dp(16);
+    private float sectionRadius = dp(16);
+    private final float[] sectionRadiusTop;
+    private final float[] sectionRadiusBottom;
     private final Paint backgroundPaint = new Paint();
     private final Paint sectionPaint = new Paint();
     private final Paint bitmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
@@ -351,7 +354,6 @@ public class SectionsScrollView extends ScrollView implements IBlur3Capture {
         gatherChildren(contentView, 0, 0);
 
         if (isM3Expressive()) {
-            drawM3ExpressiveSectionBackgrounds(canvas);
             return;
         }
 
@@ -488,6 +490,10 @@ public class SectionsScrollView extends ScrollView implements IBlur3Capture {
     }
 
     private void drawSectionsBackgrounds(Canvas canvas) {
+        if (isM3Expressive()) {
+            drawM3ExpressiveSectionBackgrounds(canvas);
+            return;
+        }
         captureRect.set(
                 getScrollX(), getScrollY(),
                 getScrollX() + getWidth(), getScrollY() + getHeight()

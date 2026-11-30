@@ -358,9 +358,6 @@ public class ApplicationLoader extends Application {
         xyz.nextalone.nagram.ui.fluid.FluidCapabilities.install(this);
         installCrashReportFilter();
 
-        // AndroidUtilities must be initialized before FileLog
-        final String helloWorld = AndroidUtilities.getHelloWorld();
-
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("app start time = " + (startTime = SystemClock.elapsedRealtime()));
             try {

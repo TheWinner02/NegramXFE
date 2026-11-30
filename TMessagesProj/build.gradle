@@ -250,6 +250,9 @@ dependencies {
     compileOnly libs.checker.compat.qual
     implementation libs.firebase.messaging
     implementation libs.firebase.crashlytics
+    implementation 'com.google.android.gms:play-services-safetynet:18.0.1'
+    api platform('com.google.firebase:firebase-bom:34.19.0')
+    implementation 'com.google.firebase:firebase-pnv'
     implementation libs.play.services.cast.framework
     implementation libs.play.services.maps
     implementation libs.play.services.auth

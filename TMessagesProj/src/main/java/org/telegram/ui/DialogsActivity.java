@@ -1719,7 +1719,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
             containersAlpha = 1f - progressToDialogStoriesCell;
 
-            actionBar.setTranslationY(0);
+            if (actionBar != null) {
+                actionBar.setTranslationY(0);
+            }
+        }
+        if (actionBar == null || actionBar.getTitlesContainer() == null) {
+            return;
         }
         containersAlpha *= (1f - factorSearch);
         if (containersAlpha != 1f) {
@@ -1759,6 +1764,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     private void updateActionBarTitleAlpha(float titleAlpha) {
         lastActionBarTitleAlpha = titleAlpha;
+        if (actionBar == null || actionBar.getTitlesContainer() == null) {
+            return;
+        }
         titleAlpha *= 1f - getRightSlidingProgress();
         actionBar.getTitlesContainer().setAlpha(titleAlpha);
         actionBar.getTitlesContainer().setVisibility(titleAlpha > 0 ? View.VISIBLE : View.INVISIBLE);
@@ -2816,14 +2824,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             iBlur3SourceGlassFrosted.setScrollableNoiseSuppressor(scrollableViewNoiseSuppressor, DownscaleScrollableNoiseSuppressor.DRAW_FROSTED_GLASS);
 
             iBlur3FactoryLiquidGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceGlass);
-            iBlur3FactoryLiquidGlass.setLiquidGlassEffectAllowed(true);
+            iBlur3FactoryLiquidGlass.setLiquidGlassEffectAllowed(LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS) || xyz.nextalone.nagram.ui.UIStyleEngine.isIosLiquidGlass());
             iBlur3FactoryLiquidGlass.setOutset(LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS) ? dp(8) : dp(48));
 
             iBlur3FactoryFrostedLiquidGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceGlassFrosted);
             iBlur3FactoryFrostedLiquidGlass.setLiquidGlassEffectAllowed(LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS) || xyz.nextalone.nagram.ui.UIStyleEngine.isIosLiquidGlass());
             iBlur3FactoryFrostedLiquidGlass.setOutset(dp(48));
-            iBlur3FactoryLiquidGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceGlass);
-            iBlur3FactoryLiquidGlass.setLiquidGlassEffectAllowed(LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS) || xyz.nextalone.nagram.ui.UIStyleEngine.isIosLiquidGlass());
             iBlur3FactoryBlur = new BlurredBackgroundDrawableViewFactory(iBlur3SourceGlassFrosted);
         } else {
             scrollableViewNoiseSuppressor = null;
@@ -5585,8 +5591,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         undoView[0] = null;
         undoView[1] = null;
 
-        if (hasMainTabs) {
-            actionBar.getTitlesContainer().setTranslationX(dp(4));
+        if (hasMainTabs && actionBar != null) {
+            if (actionBar.getTitlesContainer() != null) {
+                actionBar.getTitlesContainer().setTranslationX(dp(4));
+            }
             ThemeBind.actionBarTitleColor(actionBar, Theme.key_telegram_color_dialogsLogo, getResourceProvider());
         }
 
