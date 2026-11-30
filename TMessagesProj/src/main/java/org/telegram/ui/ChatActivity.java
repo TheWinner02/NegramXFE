@@ -22382,7 +22382,7 @@ public class ChatActivity extends BaseFragment implements
             return;
         }
         if (chatMode != mode && (chatMode != MODE_SAVED || getSavedDialogId() == getUserConfig().getClientUserId())) {
-            if (chatMode != MODE_SCHEDULED && chatMode != MODE_QUICK_REPLIES) {
+            if (mode == MODE_SCHEDULED && chatMode != MODE_SCHEDULED && chatMode != MODE_QUICK_REPLIES) {
                 if (isTopic) {
                     ForumUtilities.filterMessagesByTopic(threadMessageId, messArr);
                 }
