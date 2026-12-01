@@ -9432,40 +9432,7 @@ public class Theme {
             int gradientToColor2 = currentColors.get(key_chat_wallpaper_gradient_to2);
             int gradientToColor1 = currentColors.get(key_chat_wallpaper_gradient_to1);
 
-            boolean bitmapCreated = false;
-            if (wallpaperFile != null && wallpaperFile.exists()) {
-                bitmapCreated = true;
-                try {
-                    if (backgroundColor != 0 && gradientToColor1 != 0 && gradientToColor2 != 0) {
-                        MotionBackgroundDrawable motionBackgroundDrawable = new MotionBackgroundDrawable(backgroundColor, gradientToColor1, gradientToColor2, gradientToColor3, false);
-                        BitmapFactory.Options options = new BitmapFactory.Options();
-                        options.inPreferredConfig = Bitmap.Config.ALPHA_8;
-                        Bitmap patternBitmap = BitmapFactory.decodeFile(wallpaperFile.getAbsolutePath(), options);
-                        if (patternBitmap != null && patternBitmap.getConfig() != Bitmap.Config.ALPHA_8) {
-                            Bitmap toRecycle = patternBitmap;
-                            patternBitmap = patternBitmap.copy(Bitmap.Config.ALPHA_8, false);
-                            toRecycle.recycle();
-                        }
-                        if (patternBitmap == null) {
-                            bitmapCreated = false;
-                        }
-                        motionBackgroundDrawable.setPatternBitmap(intensity, patternBitmap);
-                        motionBackgroundDrawable.setPatternColorFilter(motionBackgroundDrawable.getPatternColor());
-                        settings.wallpaper = motionBackgroundDrawable;
-                    } else {
-                        settings.wallpaper = Drawable.createFromPath(wallpaperFile.getAbsolutePath());
-                    }
-                    settings.isWallpaperMotion = wallpaperMotion;
-                    settings.isPatternWallpaper = true;
-                    settings.isCustomTheme = true;
-                } catch (Throwable e) {
-                    FileLog.e(e);
-                    bitmapCreated = false;
-                }
-            }
-            if (bitmapCreated) {
-
-            } else if (backgroundColor != 0) {
+            if (backgroundColor != 0) {
                 int rotation = currentColors.get(key_chat_wallpaper_gradient_rotation, -1);
                 if (rotation == -1) {
                     rotation = 45;

@@ -20219,11 +20219,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     velY = velocityTracker.getYVelocity();
                 }
                 boolean flingDown = UIStyleEngine.isFluid() && (ev.getY() - dragY > dp(20) && velY > dp(650));
-                boolean flingUpPiP = UIStyleEngine.isFluid() && enableSwipeToPiP() && (dragY - ev.getY() > dp(20) && velY < -dp(650));
 
-                if (flingUpPiP || (enableSwipeToPiP() && (dragY - ev.getY() > 0) && Math.abs(dragY - ev.getY()) > getContainerViewHeight() / 6.0f)) {
-                    switchToPip(true);
-                } else if (flingDown || Math.abs(dragY - ev.getY()) > getContainerViewHeight() / 6.0f) {
+                if (flingDown || Math.abs(dragY - ev.getY()) > getContainerViewHeight() / 6.0f) {
                     closePhoto(true, false);
                 } else {
                     if (pickerView.getVisibility() == View.VISIBLE) {

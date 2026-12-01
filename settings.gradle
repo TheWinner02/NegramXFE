@@ -24,6 +24,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "NegramXFE"
 include ':TMessagesProj'
+include ':TMessagesProj_Modules:webrtc'
 include ':jlatexmath'
 project(':jlatexmath').projectDir = file('TMessagesProj/lib/jlatexmath/jlatexmath')
 

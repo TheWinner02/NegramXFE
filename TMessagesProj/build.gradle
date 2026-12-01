@@ -246,6 +246,7 @@ dependencies {
     implementation libs.biometric
     implementation 'androidx.webkit:webkit:1.14.0'
     implementation 'androidx.collection:collection:1.4.2'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.0.0'
     implementation 'com.neovisionaries:nv-websocket-client:2.14'
     implementation libs.app
     implementation libs.app.projected
@@ -287,6 +288,7 @@ dependencies {
         exclude group: 'ru.noties', module: 'jlatexmath-android'
     }
     api project(':jlatexmath')
+    api project(':TMessagesProj_Modules:webrtc')
 
     // Media3 (Telegram 13)
     api project(":TMessagesProj_Modules:media3:media-lib-exoplayer")

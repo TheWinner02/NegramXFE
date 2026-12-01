@@ -1986,6 +1986,17 @@ public class SharedConfig {
                 .apply();
     }
 
+    public static boolean isUsingCamera2(int currentAccount) {
+        return useCamera2Force == null || useCamera2Force;
+    }
+
+    public static void toggleUseCamera2(int currentAccount) {
+        ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE)
+                .edit()
+                .putBoolean("useCamera2Force_2", useCamera2Force = !isUsingCamera2(currentAccount))
+                .apply();
+    }
+
 
 
     @Deprecated

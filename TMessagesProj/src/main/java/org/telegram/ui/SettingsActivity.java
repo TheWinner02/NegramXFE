@@ -1908,13 +1908,13 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 BuildVars.DEBUG_PRIVATE_VERSION ? "Force remove premium suggestions" : null,
                 BuildVars.DEBUG_PRIVATE_VERSION ? "Share device info" : null,
                 BuildVars.DEBUG_PRIVATE_VERSION ? "Force performance class" : null,
-                BuildVars.DEBUG_PRIVATE_VERSION && !InstantCameraView.allowBigSizeCameraDebug() ? !SharedConfig.bigCameraForRound ? "Force big camera for round" : "Disable big camera for round" : null,
+                null,
                 getString(DualCameraView.dualAvailableStatic(getContext()) ? "DebugMenuDualOff" : "DebugMenuDualOn"),
                 BuildVars.DEBUG_VERSION ? SharedConfig.useSurfaceInStories ? "back to TextureView in stories" : "use SurfaceView in stories" : null,
                 BuildVars.DEBUG_PRIVATE_VERSION ? SharedConfig.photoViewerBlur ? "do not blur in photoviewer" : "blur in photoviewer" : null,
                 !SharedConfig.payByInvoice ? "Enable Invoice Payment" : "Disable Invoice Payment",
                 BuildVars.DEBUG_PRIVATE_VERSION ? "Update Attach Bots" : null,
-                !SharedConfig.isUsingCamera2(currentAccount) ? "Use Camera 2 API" : "Use old Camera 1 API",
+                null,
                 BuildVars.DEBUG_VERSION ? "Clear Mini Apps Permissions and Files" : null,
                 BuildVars.DEBUG_PRIVATE_VERSION ? "Clear all login tokens" : null,
                 SharedConfig.canBlurChat() && Build.VERSION.SDK_INT >= 31 ? SharedConfig.useNewBlur ? "back to cpu blur" : "use new gpu blur" : null,
@@ -2003,7 +2003,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             } else if (which == 7) { // Call settings
                 VoIPHelper.showCallDebugSettings(getParentActivity());
             } else if (which == 8) { // ?
-                SharedConfig.toggleRoundCamera16to9();
+                // removed in 13.4.0
             } else if (which == 9) { // Check app update
                 ((LaunchActivity) getParentActivity()).checkAppUpdate(true, null, BuildVars.DEBUG_VERSION);
             } else if (which == 10) { // Read all chats
@@ -2183,7 +2183,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 builder2.setNegativeButton(getString("Cancel", R.string.Cancel), null);
                 builder2.show();
             } else if (which == 22) {
-                SharedConfig.toggleRoundCamera();
+                // removed in 13.4.0
             } else if (which == 23) {
                 boolean enabled = DualCameraView.dualAvailableStatic(getContext());
                 MessagesController.getGlobalMainSettings().edit().putBoolean("dual_available", !enabled).apply();
@@ -2203,7 +2203,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             } else if (which == 27) {
                 getMediaDataController().loadAttachMenuBots(false, true);
             } else if (which == 28) {
-                SharedConfig.toggleUseCamera2(currentAccount);
+                // removed in 13.4.0
             } else if (which == 29) {
                 BotBiometry.clear();
                 BotLocation.clear();
