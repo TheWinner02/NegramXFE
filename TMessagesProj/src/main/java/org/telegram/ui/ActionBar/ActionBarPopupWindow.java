@@ -742,10 +742,10 @@ public class ActionBarPopupWindow extends PopupWindow {
                 float scale = 0.5f + reactionsEnterProgress * 0.5f;
                 float pivotX = AndroidUtilities.rectTmp2.right;
                 canvas.scale(scale, scale, pivotX, AndroidUtilities.rectTmp2.top);
-                if (isM3) {
-                    m3ClipPath.rewind();
-                    m3ClipRect.set(AndroidUtilities.rectTmp2.left + bgPaddings.left, AndroidUtilities.rectTmp2.top + bgPaddings.top, AndroidUtilities.rectTmp2.right - bgPaddings.right, AndroidUtilities.rectTmp2.bottom - bgPaddings.bottom);
+                if (isM3 && backgroundDrawable != null) {
+                    setM3ClipRect();
                     float rad = dp(18);
+                    m3ClipPath.rewind();
                     m3ClipPath.addRoundRect(m3ClipRect, rad, rad, Path.Direction.CW);
                     canvas.save();
                     canvas.clipPath(m3ClipPath);
@@ -756,10 +756,10 @@ public class ActionBarPopupWindow extends PopupWindow {
                 }
                 canvas.restore();
             } else {
-                if (isM3) {
-                    m3ClipPath.rewind();
-                    m3ClipRect.set(AndroidUtilities.rectTmp2.left + bgPaddings.left, AndroidUtilities.rectTmp2.top + bgPaddings.top, AndroidUtilities.rectTmp2.right - bgPaddings.right, AndroidUtilities.rectTmp2.bottom - bgPaddings.bottom);
+                if (isM3 && backgroundDrawable != null) {
+                    setM3ClipRect();
                     float rad = dp(18);
+                    m3ClipPath.rewind();
                     m3ClipPath.addRoundRect(m3ClipRect, rad, rad, Path.Direction.CW);
                     canvas.save();
                     canvas.clipPath(m3ClipPath);
@@ -773,6 +773,27 @@ public class ActionBarPopupWindow extends PopupWindow {
             if (globalSave != -1) {
                 canvas.restoreToCount(globalSave);
             }
+        }
+
+        private void setM3ClipRect() {
+            final int left = (swipeBackLayout != null && swipeBackLayout.stickToRight)
+                ? getMeasuredWidth() - (int) (getMeasuredWidth() * backScaleX)
+                : 0;
+            final int right = (swipeBackLayout != null && swipeBackLayout.stickToRight)
+                ? getMeasuredWidth()
+                : (int) (getMeasuredWidth() * backScaleX);
+            final int top = shownFromBottom
+                ? (int) (getMeasuredHeight() * (1.0f - backScaleY))
+                : 0;
+            final int bottom = shownFromBottom
+                ? getMeasuredHeight()
+                : (int) (getMeasuredHeight() * backScaleY) - subtractBackgroundHeight;
+            m3ClipRect.set(
+                left + bgPaddings.left,
+                top + bgPaddings.top,
+                right - bgPaddings.right,
+                bottom - bgPaddings.bottom
+            );
         }
 
         public Drawable getBackgroundDrawable() {
