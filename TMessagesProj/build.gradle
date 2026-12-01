@@ -13,8 +13,10 @@ plugins {
 idea {
     module {
         excludeDirs += [
+            file('jni/td'),
             file('jni/third_party'),
             file('jni/ffmpeg'),
+            file('jni/tgcalls'),
             file('jni/tlottie'),
             file('jni/boringssl'),
             file('jni/sqlite')
@@ -85,6 +87,7 @@ android {
     // IWidgetEngine: the widget engine's isolated process (WidgetEngineService).
     buildFeatures {
         aidl true
+        buildConfig true
     }
 
     splits {
@@ -242,6 +245,7 @@ dependencies {
     implementation libs.interpolator
     implementation libs.biometric
     implementation 'androidx.webkit:webkit:1.14.0'
+    implementation 'androidx.collection:collection:1.4.2'
     implementation 'com.neovisionaries:nv-websocket-client:2.14'
     implementation libs.app
     implementation libs.app.projected
