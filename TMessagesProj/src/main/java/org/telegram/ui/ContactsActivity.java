@@ -1389,7 +1389,10 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
     private int statusBarInset;
 
     private void checkUi_listViewPadding() {
-        BaseFragmentSimpleGlass.setListViewParams(listView, statusBarInset, navigationBarHeight, ActionBar.getCurrentActionBarHeight(), additionNavigationBarHeight);
+        final int extraM3 = simpleActionBar != null && xyz.nextalone.nagram.ui.UIStyleEngine.isMaterial3Expressive()
+                ? simpleActionBar.getM3ExpandedExtraHeight()
+                : 0;
+        BaseFragmentSimpleGlass.setListViewParams(listView, statusBarInset, navigationBarHeight, ActionBar.getCurrentActionBarHeight() + extraM3, additionNavigationBarHeight);
     }
 
     private boolean lastIsEmpty;
