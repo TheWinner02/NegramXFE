@@ -3480,7 +3480,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
             return;
         }
         bitmapSectionsDrawBackground = drawBackground;
-        if (drawBackground) {
+        if (drawBackground && !xyz.nextalone.nagram.ui.UIStyleEngine.isMaterial3Expressive() && !xyz.nextalone.nagram.ui.UIStyleEngine.isIosLiquidGlass()) {
             // only this decoration draws it
             setLegacySections(false);
         }
@@ -3523,7 +3523,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         if (isSectionView == null || isViewTypeSection == null || drawSectionBackground == null) {
             return;
         }
-        if (!legacySections) {
+        if (!legacySections && !m3ExpressiveSections) {
             bitmapSectionsItemDecoration = new BitmapSectionsItemDecoration(
                     this,
                     isSectionView,
@@ -3733,7 +3733,11 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         @Override
         public void onDraw(@NonNull Canvas c, @NonNull RecyclerView parent, @NonNull State state) {
             if (parent instanceof RecyclerListView) {
-                ((RecyclerListView) parent).drawSectionsBackgrounds(c);
+                RecyclerListView rlv = (RecyclerListView) parent;
+                if (rlv.bitmapSectionsDrawBackground) {
+                    c.drawColor(rlv.getSectionsBackgroundColorForDecoration());
+                }
+                rlv.drawSectionsBackgrounds(c);
             }
         }
 
@@ -3741,6 +3745,9 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         public void capture(Canvas canvas, RectF position) {
             canvas.save();
             canvas.clipRect(position);
+            if (parent.bitmapSectionsDrawBackground) {
+                canvas.drawColor(parent.getSectionsBackgroundColorForDecoration());
+            }
             parent.drawSectionsBackgrounds(canvas);
             canvas.restore();
         }

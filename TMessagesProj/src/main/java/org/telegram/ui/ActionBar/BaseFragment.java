@@ -323,7 +323,8 @@ public abstract class BaseFragment {
                 ((FrameLayout) view).addView(sab, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP));
                 sab.setM3LargeFlexible(true);
                 if (!(this instanceof SettingsActivity)) {
-                    BaseFragmentSimpleGlass.setListViewParams(listViewForSimpleGlass, mSystemInsets.top, mSystemInsets.bottom, ActionBar.getCurrentActionBarHeight() + sab.getM3ExpandedExtraHeight(), 0);
+                    final int initInsetTop = mSystemInsets.top > 0 ? mSystemInsets.top : (sab.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0);
+                    BaseFragmentSimpleGlass.setListViewParams(listViewForSimpleGlass, initInsetTop, mSystemInsets.bottom, ActionBar.getCurrentActionBarHeight() + sab.getM3ExpandedExtraHeight(), 0);
                     listViewForSimpleGlass.setClipToPadding(false);
                     if (listViewForGlass != null) {
                         listViewForGlass.setCaptureSectionsDecoratorAllowed(true);

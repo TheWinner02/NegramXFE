@@ -357,7 +357,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         int initTopPadding = (xyz.nextalone.nagram.ui.UIStyleEngine.isMaterial3Expressive() && simpleActionBar != null)
             ? ActionBar.getCurrentActionBarHeight() + simpleActionBar.getM3ExpandedExtraHeight()
             : dp(12);
-        BaseFragmentSimpleGlass.setListViewParams(listView, 0, 0, initTopPadding, additionNavigationBarHeight);
+        int initInsetTop = xyz.nextalone.nagram.ui.UIStyleEngine.isMaterial3Expressive() ? AndroidUtilities.statusBarHeight : 0;
+        int initInsetBottom = xyz.nextalone.nagram.ui.UIStyleEngine.isMaterial3Expressive() ? AndroidUtilities.navigationBarHeight : 0;
+        BaseFragmentSimpleGlass.setListViewParams(listView, initInsetTop, initInsetBottom, initTopPadding, additionNavigationBarHeight);
         listView.setClipToPadding(false);
         listView.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
