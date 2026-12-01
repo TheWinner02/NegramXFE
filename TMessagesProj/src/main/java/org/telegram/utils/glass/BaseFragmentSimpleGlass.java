@@ -283,7 +283,7 @@ public class BaseFragmentSimpleGlass {
     }
 
     private void invalidate(int flags) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || glassCaptureSourceCanvas == null || !captureIgnoresBlurSetting && !GlassEngine.getCurrentGlassSettings().isBlurEnabled) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || glassCaptureSourceCanvas == null || contentView == null || capture == null || !captureIgnoresBlurSetting && !GlassEngine.getCurrentGlassSettings().isBlurEnabled) {
             return;
         }
 
@@ -330,6 +330,11 @@ public class BaseFragmentSimpleGlass {
     }
 
     public static void setListViewParams(ViewGroup listView, int insetTop, int insetBottom, int paddingTop, int paddingBottom) {
+        if (xyz.nextalone.nagram.ui.UIStyleEngine.isMaterial3Expressive()) {
+            AndroidUtilities.setViewLayoutMargins(listView, 0, 0, 0, 0);
+            listView.setPadding(0, insetTop + paddingTop, 0, insetBottom + paddingBottom);
+            return;
+        }
         final int mT = -getOverscan(insetTop);
         final int pT = insetTop + paddingTop - mT;
         final int mB = -getOverscan(insetBottom);

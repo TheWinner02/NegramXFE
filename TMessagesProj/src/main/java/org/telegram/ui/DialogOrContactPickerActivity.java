@@ -143,22 +143,47 @@ public class DialogOrContactPickerActivity extends BaseFragment {
         searchItem = menu.addItem(search_button, R.drawable.outline_header_search).setIsSearchField(true).setActionBarMenuItemSearchListener(new ActionBarMenuItem.ActionBarMenuItemSearchListener() {
             @Override
             public void onSearchExpand() {
-                dialogsActivity.getActionBar().openSearchField("", false);
-                contactsActivity.getActionBar().openSearchField("", false);
+                if (dialogsActivity.getActionBar() != null) {
+                    dialogsActivity.getActionBar().openSearchField("", false);
+                } else if (dialogsActivity.getSimpleActionBar() != null) {
+                    dialogsActivity.getSimpleActionBar().openSearchField("", false);
+                }
+                if (contactsActivity.getActionBar() != null) {
+                    contactsActivity.getActionBar().openSearchField("", false);
+                } else if (contactsActivity.getSimpleActionBar() != null) {
+                    contactsActivity.getSimpleActionBar().openSearchField("", false);
+                }
                 searchItem.getSearchField().requestFocus();
 
             }
 
             @Override
             public void onSearchCollapse() {
-                dialogsActivity.getActionBar().closeSearchField(false);
-                contactsActivity.getActionBar().closeSearchField(false);
+                if (dialogsActivity.getActionBar() != null) {
+                    dialogsActivity.getActionBar().closeSearchField(false);
+                } else if (dialogsActivity.getSimpleActionBar() != null) {
+                    dialogsActivity.getSimpleActionBar().closeSearchField(false);
+                }
+                if (contactsActivity.getActionBar() != null) {
+                    contactsActivity.getActionBar().closeSearchField(false);
+                } else if (contactsActivity.getSimpleActionBar() != null) {
+                    contactsActivity.getSimpleActionBar().closeSearchField(false);
+                }
             }
 
             @Override
             public void onTextChanged(EditText editText) {
-                dialogsActivity.getActionBar().setSearchFieldText(editText.getText().toString());
-                contactsActivity.getActionBar().setSearchFieldText(editText.getText().toString());
+                String text = editText.getText().toString();
+                if (dialogsActivity.getActionBar() != null) {
+                    dialogsActivity.getActionBar().setSearchFieldText(text);
+                } else if (dialogsActivity.getSimpleActionBar() != null) {
+                    dialogsActivity.getSimpleActionBar().setSearchFieldText(text);
+                }
+                if (contactsActivity.getActionBar() != null) {
+                    contactsActivity.getActionBar().setSearchFieldText(text);
+                } else if (contactsActivity.getSimpleActionBar() != null) {
+                    contactsActivity.getSimpleActionBar().setSearchFieldText(text);
+                }
             }
         });
         searchItem.setSearchFieldHint(LocaleController.getString(R.string.Search));
@@ -508,9 +533,13 @@ public class DialogOrContactPickerActivity extends BaseFragment {
             viewPages[a].fragmentView = (FrameLayout) viewPages[a].parentFragment.getFragmentView();
             viewPages[a].actionBar = viewPages[a].parentFragment.getActionBar();
             viewPages[a].addView(viewPages[a].fragmentView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
-            AndroidUtilities.removeFromParent(viewPages[a].actionBar);
-            viewPages[a].addView(viewPages[a].actionBar, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
-            viewPages[a].actionBar.setVisibility(View.GONE);
+            if (viewPages[a].actionBar != null) {
+                AndroidUtilities.removeFromParent(viewPages[a].actionBar);
+                viewPages[a].addView(viewPages[a].actionBar, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+                viewPages[a].actionBar.setVisibility(View.GONE);
+            } else if (viewPages[a].parentFragment.getSimpleActionBar() != null) {
+                viewPages[a].parentFragment.getSimpleActionBar().setVisibility(View.GONE);
+            }
 
             for (int i = 0; i < 2; i++) {
                 RecyclerListView listView = i == 0 ? viewPages[a].listView : viewPages[a].listView2;

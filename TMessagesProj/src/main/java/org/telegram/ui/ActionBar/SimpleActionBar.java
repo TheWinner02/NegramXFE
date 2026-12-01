@@ -30,6 +30,9 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
@@ -41,6 +44,7 @@ import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.EditTextBoldCursor;
 import org.telegram.ui.Components.ItemOptions;
 import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.SectionsScrollView;
 import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
 import org.telegram.utils.glass.source.GlassSourceCrossfade;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
@@ -108,6 +112,9 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
 
     private boolean occupyStatusBar = true;
     private int extraHeight;
+    private boolean m3LargeFlexible;
+    private float m3CollapseProgress = 0f;
+    private final int m3ExpandedExtraHeight = AndroidUtilities.dp(76);
     private boolean animationsAllowed;
     private boolean attached;
 
@@ -350,9 +357,10 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
     protected void dispatchDraw(@NonNull Canvas canvas) {
         animationsAllowed = attached;
 
+        final boolean skipGlass = m3LargeFlexible || xyz.nextalone.nagram.ui.UIStyleEngine.isMaterial3Expressive();
         final int p = dp(6);
 
-        if (glassBack != null && backButton.getVisibility() == VISIBLE && backButton.getAlpha() > 0) {
+        if (!skipGlass && glassBack != null && backButton.getVisibility() == VISIBLE && backButton.getAlpha() > 0) {
             final float cx = backButton.getX() + backButton.getWidth() / 2f, cy = backButton.getY() + backButton.getHeight() / 2f;
             final float hw = backButton.getWidth() / 2f * backButton.getScaleX(), hh = backButton.getHeight() / 2f * backButton.getScaleY();
             glassBack.setBounds((int) (cx - hw) - p, (int) (cy - hh) - p, (int) (cx + hw) + p, (int) (cy + hh) + p);
@@ -360,7 +368,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
             glassBack.draw(canvas);
         }
 
-        if (glassDone != null && doneButton != null && doneButton.drawsGlass() && doneButton.getVisibility() == VISIBLE && doneButton.getAlpha() > 0) {
+        if (!skipGlass && glassDone != null && doneButton != null && doneButton.drawsGlass() && doneButton.getVisibility() == VISIBLE && doneButton.getAlpha() > 0) {
             final float cx = doneButton.getX() + doneButton.getWidth() / 2f, cy = doneButton.getY() + doneButton.getHeight() / 2f;
             final float hw = doneButton.getWidth() / 2f * doneButton.getScaleX(), hh = doneButton.getHeight() / 2f * doneButton.getScaleY();
             glassDone.setBounds((int) (cx - hw) - p, (int) (cy - hh) - p, (int) (cx + hw) + p, (int) (cy + hh) + p);
@@ -368,7 +376,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
             glassDone.draw(canvas);
         }
 
-        if (glassMenu != null) {
+        if (!skipGlass && glassMenu != null) {
             final float alpha = computeMenuPill(menuPillRect);
             // a menu growing out of the pill takes over its glass
             final boolean pillInOverlay = isMenuPillInOverlay();
@@ -551,7 +559,8 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
         final int width = MeasureSpec.getSize(widthMeasureSpec);
         final int rowTop = getRowTop();
         final int rowHeight = ActionBar.getCurrentActionBarHeight();
-        final int height = rowTop + rowHeight + extraHeight;
+        final int currentExtra = m3LargeFlexible ? (int) (m3ExpandedExtraHeight * (1.0f - Math.max(m3CollapseProgress, Math.max(getSearchFactor(), getActionModeFactor())))) : extraHeight;
+        final int height = rowTop + rowHeight + currentExtra;
         final boolean hasBack = hasBackButton();
 
         final int buttonTop = rowTop + (rowHeight - dp(46)) / 2;
@@ -693,7 +702,144 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
         if (glassMenu != null) {
             glassMenu.updateColors();
         }
+        if (m3LargeFlexible) {
+            updateM3BackgroundColor();
+        }
         invalidate();
+    }
+
+    public void setM3LargeFlexible(boolean value) {
+        if (m3LargeFlexible == value) return;
+        m3LargeFlexible = value;
+        if (m3LargeFlexible) {
+            extraHeight = m3ExpandedExtraHeight;
+            setClipChildren(false);
+            setClipToPadding(false);
+            for (SimpleTextView view : titleLayout.titleViews) {
+                if (view != null) {
+                    view.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
+                    view.setTextSize(32);
+                    view.setTypeface(AndroidUtilities.bold());
+                    view.setAlpha(1.0f);
+                }
+            }
+            updateM3BackgroundColor();
+            updateM3TitleTransform();
+        } else {
+            extraHeight = 0;
+            for (SimpleTextView view : titleLayout.titleViews) {
+                if (view != null) {
+                    view.setGravity(Gravity.CENTER);
+                    view.setTextSize(17);
+                    view.setScaleX(1.0f);
+                    view.setScaleY(1.0f);
+                    view.setTranslationX(0f);
+                    view.setTranslationY(0f);
+                }
+            }
+        }
+        requestLayout();
+    }
+
+    public boolean isM3LargeFlexible() {
+        return m3LargeFlexible;
+    }
+
+    public int getM3ExpandedExtraHeight() {
+        return m3ExpandedExtraHeight;
+    }
+
+    public float getM3CollapseProgress() {
+        return m3CollapseProgress;
+    }
+
+    public void setM3CollapseProgress(float progress) {
+        if (!m3LargeFlexible) return;
+        progress = Math.max(0.0f, Math.min(1.0f, progress));
+        if (Math.abs(m3CollapseProgress - progress) < 0.0001f) return;
+        m3CollapseProgress = progress;
+        updateM3TitleTransform();
+        updateM3BackgroundColor();
+        requestLayout();
+    }
+
+    private void updateM3BackgroundColor() {
+        int lowerColor = getThemedColor(Theme.key_actionBarDefault);
+        int topColor = getThemedColor(Theme.key_windowBackgroundGray);
+        float p = Math.max(m3CollapseProgress, Math.max(getSearchFactor(), getActionModeFactor()));
+        setBackgroundColor(ColorUtils.blendARGB(topColor, lowerColor, p));
+    }
+
+    public void updateM3TitleTransform() {
+        if (!m3LargeFlexible) return;
+        float p = m3CollapseProgress;
+        float targetScale = 20.0f / 32.0f;
+        float scale = lerp(1.0f, targetScale, p);
+
+        int rowHeight = ActionBar.getCurrentActionBarHeight();
+        int collapsedX = hasBackButton() ? dp(AndroidUtilities.isTablet() ? 80 : 72) : dp(AndroidUtilities.isTablet() ? 26 : 24);
+        int collapsedY = (rowHeight - dp(24)) / 2;
+        int expandedX = dp(24);
+
+        for (SimpleTextView view : titleLayout.titleViews) {
+            if (view == null) continue;
+            view.setPivotX(0f);
+            view.setPivotY(0f);
+            view.setScaleX(scale);
+            view.setScaleY(scale);
+
+            int textH = view.getTextHeight() > 0 ? view.getTextHeight() : dp(38);
+            int expandedY = rowHeight + m3ExpandedExtraHeight - dp(24) - textH;
+
+            float transX = lerp((float) (expandedX - collapsedX), 0f, p);
+            float transY = lerp((float) (expandedY - collapsedY), 0f, p);
+            view.setTranslationX(transX);
+            view.setTranslationY(transY);
+        }
+    }
+
+    public void attachM3Scroll(RecyclerView list) {
+        if (list == null) return;
+        list.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                if (!m3LargeFlexible) return;
+                int maxScroll = m3ExpandedExtraHeight;
+                RecyclerView.LayoutManager lm = recyclerView.getLayoutManager();
+                if (lm instanceof LinearLayoutManager) {
+                    LinearLayoutManager llm = (LinearLayoutManager) lm;
+                    int firstPos = llm.findFirstVisibleItemPosition();
+                    if (firstPos == 0) {
+                        View firstChild = llm.findViewByPosition(0);
+                        if (firstChild != null) {
+                            if (!recyclerView.canScrollVertically(-1)) {
+                                setM3CollapseProgress(0.0f);
+                            } else {
+                                int atRest = recyclerView.getPaddingTop();
+                                int scrolled = atRest - firstChild.getTop();
+                                setM3CollapseProgress((float) scrolled / (float) maxScroll);
+                            }
+                            return;
+                        }
+                    } else if (firstPos > 0) {
+                        setM3CollapseProgress(1.0f);
+                        return;
+                    }
+                }
+                setM3CollapseProgress(recyclerView.canScrollVertically(-1) ? 1.0f : 0.0f);
+            }
+        });
+        setM3CollapseProgress(list.canScrollVertically(-1) ? 1.0f : 0.0f);
+    }
+
+    public void attachM3Scroll(SectionsScrollView scrollView) {
+        if (scrollView == null) return;
+        scrollView.getViewTreeObserver().addOnScrollChangedListener(() -> {
+            if (!m3LargeFlexible) return;
+            float progress = (float) scrollView.getScrollY() / (float) m3ExpandedExtraHeight;
+            setM3CollapseProgress(progress);
+        });
+        setM3CollapseProgress(scrollView.getScrollY() > 0 ? Math.min(1.0f, (float) scrollView.getScrollY() / (float) m3ExpandedExtraHeight) : 0.0f);
     }
 
     public void setTitleColor(int color) {
@@ -1356,6 +1502,10 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
         setAlphaAndVisibility(titleLayout, titleAlpha);
         titleLayout.setScaleX(titleScale);
         titleLayout.setScaleY(titleScale);
+        if (m3LargeFlexible) {
+            updateM3BackgroundColor();
+            requestLayout();
+        }
 
         if (doneButton != null) {
             final float hide = (1f - s) * (1f - a);
@@ -1600,9 +1750,9 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
                 return;
             }
             final SimpleTextView view = new SimpleTextView(getContext());
-            view.setGravity(Gravity.CENTER);
+            view.setGravity(m3LargeFlexible ? (Gravity.LEFT | Gravity.CENTER_VERTICAL) : Gravity.CENTER);
             view.setTypeface(AndroidUtilities.bold());
-            view.setTextSize(17);
+            view.setTextSize(m3LargeFlexible ? 32 : 17);
             view.setTextColor(titleColor);
             view.setEmojiColor(titleColor);
             view.setDrawablePadding(dp(4));
@@ -1623,6 +1773,9 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
             titleViews[0].setTranslationY(0);
             titleViews[0].setText(value);
             titleViews[0].setVisibility(TextUtils.isEmpty(value) ? INVISIBLE : VISIBLE);
+            if (m3LargeFlexible) {
+                updateM3TitleTransform();
+            }
         }
 
         void setTitleAnimated(CharSequence value, boolean fromBottom, long duration, Interpolator interpolator) {
@@ -1730,11 +1883,12 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
         protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
             final int width = MeasureSpec.getSize(widthMeasureSpec);
             final int height = MeasureSpec.getSize(heightMeasureSpec);
-            final int available = Math.max(0, width - sideInset * 2);
+            final int available = m3LargeFlexible ? Math.max(0, width - dp(48)) : Math.max(0, width - sideInset * 2);
+            final int maxTextH = m3LargeFlexible ? dp(48) : dp(24);
             for (SimpleTextView view : titleViews) {
                 if (view != null && view.getVisibility() != GONE) {
                     view.measure(MeasureSpec.makeMeasureSpec(available, MeasureSpec.AT_MOST),
-                        MeasureSpec.makeMeasureSpec(dp(24) + view.getPaddingTop() + view.getPaddingBottom(), MeasureSpec.AT_MOST));
+                        MeasureSpec.makeMeasureSpec(maxTextH + view.getPaddingTop() + view.getPaddingBottom(), MeasureSpec.AT_MOST));
                 }
             }
             if (hasSubtitle()) {
@@ -1764,9 +1918,14 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
                 final int textTop = hasSubtitle
                     ? (rowHeight / 2 - view.getTextHeight()) / 2 + dp(5)
                     : (rowHeight - view.getTextHeight()) / 2;
-                final int l = (width - view.getMeasuredWidth()) / 2;
+                final int l = m3LargeFlexible
+                    ? (hasBackButton() ? dp(AndroidUtilities.isTablet() ? 80 : 72) : dp(AndroidUtilities.isTablet() ? 26 : 24))
+                    : (width - view.getMeasuredWidth()) / 2;
                 final int t = textTop - view.getPaddingTop();
                 view.layout(l, t, l + view.getMeasuredWidth(), t + view.getMeasuredHeight());
+            }
+            if (m3LargeFlexible) {
+                updateM3TitleTransform();
             }
             if (hasSubtitle) {
                 for (SimpleTextView view : new SimpleTextView[] { subtitleView, subtitleOutView }) {

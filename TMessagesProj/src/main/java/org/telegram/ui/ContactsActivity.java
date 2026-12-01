@@ -407,8 +407,12 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
         fragmentView = contentView = new SizeNotifierFrameLayout(context) {
             @Override
             protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-                measureChildWithMargins(simpleActionBar, widthMeasureSpec, 0, heightMeasureSpec, 0);
-                ((MarginLayoutParams) emptyView.getLayoutParams()).topMargin = simpleActionBar.getMeasuredHeight();
+                if (simpleActionBar != null && simpleActionBar.getParent() == this && simpleActionBar.getLayoutParams() != null) {
+                    measureChildWithMargins(simpleActionBar, widthMeasureSpec, 0, heightMeasureSpec, 0);
+                    ((MarginLayoutParams) emptyView.getLayoutParams()).topMargin = simpleActionBar.getMeasuredHeight();
+                } else {
+                    ((MarginLayoutParams) emptyView.getLayoutParams()).topMargin = 0;
+                }
                 super.onMeasure(widthMeasureSpec, heightMeasureSpec);
             }
 

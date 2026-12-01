@@ -265,8 +265,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 // the place of the avatar in the list also changes without scroll: item animations, adapter updates
                 updateAvatarHide();
                 super.dispatchDraw(canvas);
-                glassEngine.invalidate();
-                if (!hasMainTabs) {
+                if (!xyz.nextalone.nagram.ui.UIStyleEngine.isMaterial3Expressive()) {
+                    glassEngine.invalidate();
+                }
+                if (!hasMainTabs && !xyz.nextalone.nagram.ui.UIStyleEngine.isMaterial3Expressive()) {
                     AndroidUtilities.drawNavigationBarProtection(canvas, this, getThemedColor(Theme.key_windowBackgroundWhite), navigationBarHeight);
                 }
             }
@@ -303,7 +305,11 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 }
             }
         });
-        simpleActionBar.setBackground(null);
+        if (xyz.nextalone.nagram.ui.UIStyleEngine.isMaterial3Expressive()) {
+            simpleActionBar.setM3LargeFlexible(true);
+        } else {
+            simpleActionBar.setBackground(null);
+        }
 
         final SimpleActionBarMenu menu = simpleActionBar.createMenu();
         searchItem = menu.addItem(0, R.drawable.outline_header_search, resourceProvider).setIsSearchField(true).setActionBarMenuItemSearchListener(new ActionBarMenuItem.ActionBarMenuItemSearchListener() {
@@ -348,7 +354,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         listView.setSections();
         m3ScrollOffset = 0;
         listView.setSectionsDrawBackground(true);
-        BaseFragmentSimpleGlass.setListViewParams(listView, 0, 0, dp(12), additionNavigationBarHeight);
+        int initTopPadding = (xyz.nextalone.nagram.ui.UIStyleEngine.isMaterial3Expressive() && simpleActionBar != null)
+            ? ActionBar.getCurrentActionBarHeight() + simpleActionBar.getM3ExpandedExtraHeight()
+            : dp(12);
+        BaseFragmentSimpleGlass.setListViewParams(listView, 0, 0, initTopPadding, additionNavigationBarHeight);
         listView.setClipToPadding(false);
         listView.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
@@ -371,7 +380,11 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         contentView.addView(listView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.FILL));
 
         actionBarFadeView = new View(context);
-        actionBarFadeView.setBackground(getBaseSimpleGlass().createActionBarFadeDrawable(actionBarFadeView));
+        if (xyz.nextalone.nagram.ui.UIStyleEngine.isMaterial3Expressive()) {
+            actionBarFadeView.setVisibility(View.GONE);
+        } else {
+            actionBarFadeView.setBackground(getBaseSimpleGlass().createActionBarFadeDrawable(actionBarFadeView));
+        }
         contentView.addView(actionBarFadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.TOP));
         contentView.addView(simpleActionBar, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL_HORIZONTAL | Gravity.TOP));
 
@@ -508,7 +521,11 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         updateColors();
         checkUi_menuItems();
 
-        simpleActionBar.setBackground(null);
+        if (xyz.nextalone.nagram.ui.UIStyleEngine.isMaterial3Expressive()) {
+            simpleActionBar.setM3LargeFlexible(true);
+        } else {
+            simpleActionBar.setBackground(null);
+        }
         updateActionBarFadeHeight(mSystemInsets.top);
         updateActionBarVisible(true, false);
 
@@ -588,16 +605,16 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
     private boolean actionBarVisible;
     private ValueAnimator actionBarVisibleAnimator;
     private int getSettingsTopPadding(int statusBarHeight) {
-        if (xyz.nextalone.nagram.ui.UIStyleEngine.isMaterial3Expressive() && actionBar != null) {
-            return statusBarHeight + ActionBar.getCurrentActionBarHeight() + actionBar.getM3ExpandedExtraHeight();
+        if (xyz.nextalone.nagram.ui.UIStyleEngine.isMaterial3Expressive() && simpleActionBar != null) {
+            return statusBarHeight + ActionBar.getCurrentActionBarHeight() + simpleActionBar.getM3ExpandedExtraHeight();
         }
         return statusBarHeight + dp(12);
     }
     private void updateM3TopAppBarProgress(int dy) {
-        if (!xyz.nextalone.nagram.ui.UIStyleEngine.isMaterial3Expressive() || actionBar == null || !actionBar.isM3LargeFlexible()) {
+        if (!xyz.nextalone.nagram.ui.UIStyleEngine.isMaterial3Expressive() || simpleActionBar == null || !simpleActionBar.isM3LargeFlexible()) {
             return;
         }
-        int maxScroll = actionBar.getM3ExpandedExtraHeight();
+        int maxScroll = simpleActionBar.getM3ExpandedExtraHeight();
         RecyclerView.LayoutManager lm = listView.getLayoutManager();
         if (lm instanceof LinearLayoutManager) {
             LinearLayoutManager llm = (LinearLayoutManager) lm;
@@ -605,21 +622,25 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             if (firstPos == 0) {
                 View firstChild = llm.findViewByPosition(0);
                 if (firstChild != null) {
-                    int atRest = getSettingsTopPadding(AndroidUtilities.statusBarHeight);
-                    int scrolled = atRest - firstChild.getTop();
-                    float progress = Math.max(0.0f, Math.min(1.0f, (float) scrolled / (float) maxScroll));
-                    actionBar.setM3CollapseProgress(progress);
+                    if (!listView.canScrollVertically(-1)) {
+                        simpleActionBar.setM3CollapseProgress(0.0f);
+                    } else {
+                        int atRest = listView.getPaddingTop();
+                        int scrolled = atRest - firstChild.getTop();
+                        float progress = Math.max(0.0f, Math.min(1.0f, (float) scrolled / (float) maxScroll));
+                        simpleActionBar.setM3CollapseProgress(progress);
+                    }
                     return;
                 }
             } else if (firstPos > 0) {
-                actionBar.setM3CollapseProgress(1.0f);
+                simpleActionBar.setM3CollapseProgress(1.0f);
                 return;
             }
         }
         if (!listView.canScrollVertically(-1)) {
-            actionBar.setM3CollapseProgress(0.0f);
+            simpleActionBar.setM3CollapseProgress(0.0f);
         } else {
-            actionBar.setM3CollapseProgress(1.0f);
+            simpleActionBar.setM3CollapseProgress(1.0f);
         }
     }
     private float top() {
@@ -641,11 +662,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 actionBarVisibleAnimator.cancel();
                 actionBarVisibleAnimator = null;
             }
-            if (actionBar != null && actionBar.getTitlesContainer() != null) {
-                actionBar.getTitlesContainer().setAlpha(1.0f);
-            }
-            if (actionBarBackground != null) {
-                actionBarBackground.setAlpha(0.0f);
+            setActionBarVisibilityFactor(1.0f);
+            if (actionBarFadeView != null) {
+                actionBarFadeView.setAlpha(0.0f);
             }
             return;
         }
@@ -1191,7 +1210,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         final Insets systemInsets = AndroidUtilities.getDefaultWindowInsets(insets, false);
         navigationBarHeight = systemInsets.bottom;
         updateActionBarFadeHeight(systemInsets.top);
-        BaseFragmentSimpleGlass.setListViewParams(listView, systemInsets.top, systemInsets.bottom, dp(12), additionNavigationBarHeight);
+        int topPadding = (xyz.nextalone.nagram.ui.UIStyleEngine.isMaterial3Expressive() && simpleActionBar != null)
+            ? ActionBar.getCurrentActionBarHeight() + simpleActionBar.getM3ExpandedExtraHeight()
+            : dp(12);
+        BaseFragmentSimpleGlass.setListViewParams(listView, systemInsets.top, systemInsets.bottom, topPadding, additionNavigationBarHeight);
         return WindowInsetsCompat.CONSUMED;
     }
 

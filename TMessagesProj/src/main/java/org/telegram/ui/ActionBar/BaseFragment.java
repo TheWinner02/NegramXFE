@@ -316,26 +316,43 @@ public abstract class BaseFragment {
 
         listViewForSimpleGlass = listViewForGlass != null ? listViewForGlass : scrollViewForGlass;
         if (listViewForSimpleGlass != null && view instanceof FrameLayout) {
-            final BaseFragmentSimpleGlass simpleGlass = getBaseSimpleGlass();
-
             final View header = simpleActionBar != null ? simpleActionBar : actionBar;
-            if (listViewForGlass != null) {
-                simpleGlass.setViews((FrameLayout) view, listViewForGlass, header, resourceProvider);
-            } else if (scrollViewForGlass != null) {
-                simpleGlass.setViews((FrameLayout) view, scrollViewForGlass, header, resourceProvider);
-            }
+            if (xyz.nextalone.nagram.ui.UIStyleEngine.isMaterial3Expressive() && header instanceof SimpleActionBar) {
+                final SimpleActionBar sab = (SimpleActionBar) header;
+                AndroidUtilities.removeFromParent(sab);
+                ((FrameLayout) view).addView(sab, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP));
+                sab.setM3LargeFlexible(true);
+                if (!(this instanceof SettingsActivity)) {
+                    BaseFragmentSimpleGlass.setListViewParams(listViewForSimpleGlass, mSystemInsets.top, mSystemInsets.bottom, ActionBar.getCurrentActionBarHeight() + sab.getM3ExpandedExtraHeight(), 0);
+                    listViewForSimpleGlass.setClipToPadding(false);
+                    if (listViewForGlass != null) {
+                        listViewForGlass.setCaptureSectionsDecoratorAllowed(true);
+                        sab.attachM3Scroll(listViewForGlass);
+                    } else {
+                        sab.attachM3Scroll(scrollViewForGlass);
+                    }
+                }
+            } else {
+                final BaseFragmentSimpleGlass simpleGlass = getBaseSimpleGlass();
 
-            if (useFadeDrawableForActionBar() && header != null) {
-                header.setBackground(simpleGlass.createActionBarFadeDrawable(header));
-            }
-            BaseFragmentSimpleGlass.setListViewParams(listViewForSimpleGlass, mSystemInsets.top, mSystemInsets.bottom, ActionBar.getCurrentActionBarHeight(), 0);
+                if (listViewForGlass != null) {
+                    simpleGlass.setViews((FrameLayout) view, listViewForGlass, header, resourceProvider);
+                } else if (scrollViewForGlass != null) {
+                    simpleGlass.setViews((FrameLayout) view, scrollViewForGlass, header, resourceProvider);
+                }
 
-            if (drawEdgeNavigationBar()) {
-                navigationBarFadeView = new View(context);
-                navigationBarFadeView.setBackground(simpleGlass.createNavigationBarFadeDrawable(navigationBarFadeView));
-                FrameLayout.LayoutParams lp = LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.BOTTOM);
-                lp.height = mSystemInsets.bottom;
-                ((FrameLayout) view).addView(navigationBarFadeView, lp);
+                if (useFadeDrawableForActionBar() && header != null) {
+                    header.setBackground(simpleGlass.createActionBarFadeDrawable(header));
+                }
+                BaseFragmentSimpleGlass.setListViewParams(listViewForSimpleGlass, mSystemInsets.top, mSystemInsets.bottom, ActionBar.getCurrentActionBarHeight(), 0);
+
+                if (drawEdgeNavigationBar()) {
+                    navigationBarFadeView = new View(context);
+                    navigationBarFadeView.setBackground(simpleGlass.createNavigationBarFadeDrawable(navigationBarFadeView));
+                    FrameLayout.LayoutParams lp = LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.BOTTOM);
+                    lp.height = mSystemInsets.bottom;
+                    ((FrameLayout) view).addView(navigationBarFadeView, lp);
+                }
             }
         }
 
@@ -1752,7 +1769,13 @@ public abstract class BaseFragment {
         final Insets insets = AndroidUtilities.getDefaultWindowInsets(windowInsets, false);
         mSystemInsets = insets;
         if (listViewForSimpleGlass != null) {
-            BaseFragmentSimpleGlass.setListViewParams(listViewForSimpleGlass, mSystemInsets.top, mSystemInsets.bottom, ActionBar.getCurrentActionBarHeight(), 0);
+            if (xyz.nextalone.nagram.ui.UIStyleEngine.isMaterial3Expressive() && simpleActionBar != null && simpleActionBar.isM3LargeFlexible()) {
+                if (!(this instanceof SettingsActivity)) {
+                    BaseFragmentSimpleGlass.setListViewParams(listViewForSimpleGlass, mSystemInsets.top, mSystemInsets.bottom, ActionBar.getCurrentActionBarHeight() + simpleActionBar.getM3ExpandedExtraHeight(), 0);
+                }
+            } else {
+                BaseFragmentSimpleGlass.setListViewParams(listViewForSimpleGlass, mSystemInsets.top, mSystemInsets.bottom, ActionBar.getCurrentActionBarHeight(), 0);
+            }
         }
         if (navigationBarFadeView != null) {
             final int visibility = mSystemInsets.bottom >= dp(40) ? View.VISIBLE : View.GONE;
