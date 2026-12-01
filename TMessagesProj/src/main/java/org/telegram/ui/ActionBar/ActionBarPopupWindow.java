@@ -721,13 +721,12 @@ public class ActionBarPopupWindow extends PopupWindow {
                 if (reactionsEnterProgress != 1f) {
                     childSave = canvas.saveLayerAlpha(0, 0, getMeasuredWidth(), getMeasuredHeight(), (int) (255 * reactionsEnterProgress), Canvas.ALL_SAVE_FLAG);
                 }
-                m3ClipPath.rewind();
-                Rect bgBounds = backgroundDrawable != null ? backgroundDrawable.getBounds() : null;
-                if (bgBounds != null) {
-                    m3ClipRect.set(bgBounds.left + bgPaddings.left, bgBounds.top + bgPaddings.top, bgBounds.right - bgPaddings.right, bgBounds.bottom - bgPaddings.bottom);
+                if (backgroundDrawable != null) {
+                    setM3ClipRect();
                 } else {
                     m3ClipRect.set(bgPaddings.left, bgPaddings.top, getMeasuredWidth() - bgPaddings.right, getMeasuredHeight() - bgPaddings.bottom);
                 }
+                m3ClipPath.rewind();
                 float rad = xyz.nextalone.nagram.ui.UIStyleEngine.getCardCornerRadius();
                 m3ClipPath.addRoundRect(m3ClipRect, rad, rad, Path.Direction.CW);
                 canvas.save();
@@ -1006,7 +1005,7 @@ public class ActionBarPopupWindow extends PopupWindow {
         if (p != null) {
             p.flags |= WindowManager.LayoutParams.FLAG_DIM_BEHIND;
             p.dimAmount = amount;
-            if (Build.VERSION.SDK_INT >= 31 && (tw.nekomimi.nekogram.NekoConfig.forceChatBlur.Bool() || xyz.nextalone.nagram.ui.UIStyleEngine.isIosLiquidGlass())) {
+            if (Build.VERSION.SDK_INT >= 31 && tw.nekomimi.nekogram.NekoConfig.forceChatBlur.Bool()) {
                 p.flags |= WindowManager.LayoutParams.FLAG_BLUR_BEHIND;
                 p.setBlurBehindRadius(AndroidUtilities.dp(tw.nekomimi.nekogram.NekoConfig.blurRadiusGlobal.Int()));
             }
@@ -1059,7 +1058,7 @@ public class ActionBarPopupWindow extends PopupWindow {
             super.showAsDropDown(anchor, xoff, yoff);
             registerListener(anchor);
             if (xyz.nextalone.nagram.ui.UIStyleEngine.isFluid()) startAnimation();
-            if (Build.VERSION.SDK_INT >= 31 && (tw.nekomimi.nekogram.NekoConfig.forceChatBlur.Bool() || xyz.nextalone.nagram.ui.UIStyleEngine.isIosLiquidGlass())) {
+            if (Build.VERSION.SDK_INT >= 31 && tw.nekomimi.nekogram.NekoConfig.forceChatBlur.Bool()) {
                 dimBehind(0.2f);
             }
         } catch (Exception e) {
@@ -1320,7 +1319,7 @@ public class ActionBarPopupWindow extends PopupWindow {
         super.showAtLocation(parent, gravity, x, y);
         unregisterListener();
         if (xyz.nextalone.nagram.ui.UIStyleEngine.isFluid()) startAnimation();
-        if (Build.VERSION.SDK_INT >= 31 && (tw.nekomimi.nekogram.NekoConfig.forceChatBlur.Bool() || xyz.nextalone.nagram.ui.UIStyleEngine.isIosLiquidGlass())) {
+        if (Build.VERSION.SDK_INT >= 31 && tw.nekomimi.nekogram.NekoConfig.forceChatBlur.Bool()) {
             dimBehind(0.2f);
         }
     }

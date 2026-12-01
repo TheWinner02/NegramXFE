@@ -411,6 +411,7 @@ public class GlassCaptureSourceCanvas {
 
         private float glassRadius;
         private float frostedGlassRadius;
+        private int lastConfiguredBlurRadius = -1;
 
         private int glassOffsetX, glassOffsetY;
         private int frostedGlassOffsetX, frostedGlassOffsetY;
@@ -420,16 +421,23 @@ public class GlassCaptureSourceCanvas {
                 int frostedGlassDownsample,
                 int normalizationDownsample
         ) {
-            if (this.glassDownsample != glassDownsample) {
+            int configBlur = tw.nekomimi.nekogram.NekoConfig.blurRadiusGlobal.Int();
+            boolean blurChanged = lastConfiguredBlurRadius != configBlur;
+            if (blurChanged) {
+                lastConfiguredBlurRadius = configBlur;
+            }
+            if (this.glassDownsample != glassDownsample || blurChanged) {
                 this.glassDownsample = glassDownsample;
-                glassRadius = blurRadiusForDownsample(dpf2(7), glassDownsample);
+                float r = Math.max(1f, (float) configBlur / 2.5f);
+                glassRadius = blurRadiusForDownsample(dpf2(r), glassDownsample);
                 renderNode.setRenderEffect(RenderEffect.createBlurEffect(
                         glassRadius, glassRadius, Shader.TileMode.CLAMP));
             }
-            if (this.frostedGlassDownsample != frostedGlassDownsample) {
+            if (this.frostedGlassDownsample != frostedGlassDownsample || blurChanged) {
                 this.frostedGlassDownsample = frostedGlassDownsample;
+                float fr = Math.max(1f, (float) configBlur * 2.25f);
                 frostedGlassRadius = blurRadiusForDownsample(
-                        dpf2(36), frostedGlassDownsample);
+                        dpf2(fr), frostedGlassDownsample);
                 renderNodeGlassFrosted.setRenderEffect(RenderEffect.createBlurEffect(
                         frostedGlassRadius, frostedGlassRadius, Shader.TileMode.CLAMP));
                 renderNodeFrostedFiltered.setRenderEffect(RenderEffect.createBlurEffect(
