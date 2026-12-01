@@ -88,6 +88,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
     private boolean actionModeVisible;
 
     private BlurredBackgroundDrawable glassBack;
+    private BlurredBackgroundDrawable glassTitle;
     private BlurredBackgroundDrawable glassMenu;
     private BlurredBackgroundDrawable glassDone;
     private float glassMenuRadius = -1;
@@ -159,6 +160,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
         }
         final BlurredBackgroundColorProvider buttonsColors = buttonsGlassColorProvider != null ? buttonsGlassColorProvider : glassColorProvider;
         glassBack = factory.create(this).setColorProvider(buttonsColors).setRadius(dp(23)).setPadding(dp(6));
+        glassTitle = factory.create(this).setColorProvider(buttonsColors).setRadius(dp(23)).setPadding(dp(6));
         glassMenu = factory.create(this).setColorProvider(buttonsColors).setRadius(dp(23)).setPadding(dp(6));
         glassDone = factory.create(this).setColorProvider(buttonsColors).setRadius(dp(23)).setPadding(dp(6));
         glassMenuRadius = dp(23);
@@ -185,6 +187,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
         final BlurredBackgroundColorProvider colors = provider != null ? provider : glassColorProvider;
         if (glassBack != null) {
             glassBack.setColorProvider(colors);
+            if (glassTitle != null) glassTitle.setColorProvider(colors);
             glassMenu.setColorProvider(colors);
             glassDone.setColorProvider(colors);
         }
@@ -194,6 +197,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
     public void updateButtonsGlassColors() {
         if (glassBack != null) {
             glassBack.updateColors();
+            if (glassTitle != null) glassTitle.updateColors();
             glassMenu.updateColors();
             glassDone.updateColors();
         }
@@ -366,6 +370,26 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
             glassBack.setBounds((int) (cx - hw) - p, (int) (cy - hh) - p, (int) (cx + hw) + p, (int) (cy + hh) + p);
             glassBack.setAlpha((int) (255 * backButton.getAlpha()));
             glassBack.draw(canvas);
+        }
+
+        if (!skipGlass && glassTitle != null && xyz.nextalone.nagram.ui.UIStyleEngine.isIosLiquidGlass()
+                && titleLayout.getVisibility() == VISIBLE && titleLayout.getAlpha() > 0.01f && titlesAlpha > 0.01f) {
+            final SimpleTextView tv = titleLayout.titleViews[0];
+            final SimpleTextView sv = titleLayout.subtitleView;
+            final float titleW = tv != null && tv.getVisibility() == VISIBLE ? tv.getTextWidth() : 0f;
+            final float subW = sv != null && sv.getVisibility() == VISIBLE ? sv.getTextWidth() : 0f;
+            final float maxW = Math.max(titleW, subW);
+            if (maxW > 0f) {
+                final int maxAllowed = Math.max(dp(46), titleLayout.getWidth() - titleLayout.sideInset * 2 + dp(28));
+                final float pillW = Math.min(maxAllowed, Math.max(dp(46), (float) Math.ceil(maxW) + dp(36)));
+                final float cx = titleLayout.getX() + titleLayout.getWidth() / 2f;
+                final float cy = getRowTop() + ActionBar.getCurrentActionBarHeight() / 2f;
+                final float hw = (pillW / 2f) * titleLayout.getScaleX();
+                final float hh = dp(23) * titleLayout.getScaleY();
+                glassTitle.setBounds((int) (cx - hw) - p, (int) (cy - hh) - p, (int) (cx + hw) + p, (int) (cy + hh) + p);
+                glassTitle.setAlpha((int) (255 * titleLayout.getAlpha()));
+                glassTitle.draw(canvas);
+            }
         }
 
         if (!skipGlass && glassDone != null && doneButton != null && doneButton.drawsGlass() && doneButton.getVisibility() == VISIBLE && doneButton.getAlpha() > 0) {
